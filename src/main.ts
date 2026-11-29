@@ -8,20 +8,7 @@ if (environment.apiMode === 'aws' && environment.cognito) Amplify.configure({
   Auth: {
     Cognito: {
       userPoolId: environment.cognito.userPoolId,
-      userPoolClientId: environment.cognito.userPoolClientId,
-      loginWith: {
-        oauth: {
-          domain: environment.cognito.domain,
-          scopes: [
-            'email',
-            'openid',
-            'phone'
-          ],
-          redirectSignIn: [window.location.origin],
-          redirectSignOut: [window.location.origin],
-          responseType: 'code'
-        }
-      }
+      userPoolClientId: environment.cognito.userPoolClientId
     }
   }
 });

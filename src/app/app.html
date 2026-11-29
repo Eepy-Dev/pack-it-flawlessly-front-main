@@ -10,7 +10,11 @@
       <h1>Todo en su lugar.<br><em>En cada envío.</em></h1>
       <p class="login-copy">Ingresa al centro de control para seguir paquetes, revisar productos y mantener cada entrega en movimiento.</p>
       @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
-      <button class="button button-primary login-button" type="button" (click)="login()">Iniciar sesión <span>→</span></button>
+      <form class="login-form" (ngSubmit)="login()">
+        <label>Correo electrónico<input name="username" type="email" autocomplete="username" required [ngModel]="loginUsername()" (ngModelChange)="loginUsername.set($event)" placeholder="nombre@correo.cl"></label>
+        <label>Contraseña<input name="password" type="password" autocomplete="current-password" required [ngModel]="loginPassword()" (ngModelChange)="loginPassword.set($event)" placeholder="Tu contraseña"></label>
+        <button class="button button-primary login-button" type="submit" [disabled]="signingIn()">{{ signingIn() ? 'Conectando…' : 'Iniciar sesión' }} <span>→</span></button>
+      </form>
       <p class="login-footnote"><span class="secure-dot"></span> Acceso protegido por Amazon Cognito</p>
     </section>
     <footer class="login-footer">PACK-IT FLAWLESSLY <span>·</span> CONTROL DE PAQUETES</footer>

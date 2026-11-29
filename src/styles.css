@@ -45,6 +45,10 @@ button { cursor: pointer; }
 .login-card h1 { margin: 0; color: var(--navy); font-size: 35px; line-height: 1.12; letter-spacing: -1.5px; }
 .login-card h1 em { color: var(--purple); font-style: normal; }
 .login-copy { margin: 15px 0 23px; color: #7b8499; font-size: 13px; line-height: 1.7; }
+.login-form { display: grid; gap: 13px; }
+.login-form label { display: grid; gap: 6px; color: var(--navy); font-size: 11px; font-weight: 700; }
+.login-form input { width: 100%; height: 44px; padding: 0 13px; border: 1px solid #e4e7f0; border-radius: 10px; background: #fff; color: var(--navy); font: inherit; font-size: 13px; outline: none; }
+.login-form input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px #6254d81c; }
 .button { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 0 16px; border: 1px solid transparent; border-radius: 10px; font-size: 12px; font-weight: 700; transition: .18s ease; }
 .button:disabled { cursor: wait; opacity: .65; }
 .button-primary { color: white; background: var(--purple); box-shadow: 0 6px 14px #6254d82a; }
