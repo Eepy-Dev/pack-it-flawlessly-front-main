@@ -6,6 +6,7 @@ import { vi } from 'vitest';
 vi.mock('aws-amplify/auth', () => ({
   getCurrentUser: vi.fn().mockRejectedValue(new Error('Signed out')),
   fetchAuthSession: vi.fn().mockResolvedValue({}),
+  confirmSignIn: vi.fn(),
   signIn: vi.fn(),
   signOut: vi.fn(),
 }));

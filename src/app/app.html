@@ -11,9 +11,16 @@
       <p class="login-copy">Ingresa al centro de control para seguir paquetes, revisar productos y mantener cada entrega en movimiento.</p>
       @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
       <form class="login-form" (ngSubmit)="login()">
-        <label>Correo electrónico<input name="username" type="email" autocomplete="username" required [ngModel]="loginUsername()" (ngModelChange)="loginUsername.set($event)" placeholder="nombre@correo.cl"></label>
-        <label>Contraseña<input name="password" type="password" autocomplete="current-password" required [ngModel]="loginPassword()" (ngModelChange)="loginPassword.set($event)" placeholder="Tu contraseña"></label>
-        <button class="button button-primary login-button" type="submit" [disabled]="signingIn()">{{ signingIn() ? 'Conectando…' : 'Iniciar sesión' }} <span>→</span></button>
+        @if (newPasswordRequired()) {
+          <p class="login-step-note">Cognito requiere que definas una contraseña permanente para continuar.</p>
+          <label>Nueva contraseña<input name="newPassword" type="password" autocomplete="new-password" required [ngModel]="newPassword()" (ngModelChange)="newPassword.set($event)" placeholder="Crea una contraseña"></label>
+          <label>Repite la nueva contraseña<input name="confirmNewPassword" type="password" autocomplete="new-password" required [ngModel]="confirmNewPassword()" (ngModelChange)="confirmNewPassword.set($event)" placeholder="Confirma la contraseña"></label>
+          <button class="button button-primary login-button" type="submit" [disabled]="signingIn()">{{ signingIn() ? 'Actualizando…' : 'Guardar contraseña' }} <span>→</span></button>
+        } @else {
+          <label>Correo electrónico<input name="username" type="email" autocomplete="username" required [ngModel]="loginUsername()" (ngModelChange)="loginUsername.set($event)" placeholder="nombre@correo.cl"></label>
+          <label>Contraseña<input name="password" type="password" autocomplete="current-password" required [ngModel]="loginPassword()" (ngModelChange)="loginPassword.set($event)" placeholder="Tu contraseña"></label>
+          <button class="button button-primary login-button" type="submit" [disabled]="signingIn()">{{ signingIn() ? 'Conectando…' : 'Iniciar sesión' }} <span>→</span></button>
+        }
       </form>
       <p class="login-footnote"><span class="secure-dot"></span> Acceso protegido por Amazon Cognito</p>
     </section>

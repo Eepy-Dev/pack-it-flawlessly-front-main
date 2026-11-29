@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { fetchAuthSession, getCurrentUser, signIn, signOut } from 'aws-amplify/auth';
+import { confirmSignIn, fetchAuthSession, getCurrentUser, signIn, signOut } from 'aws-amplify/auth';
 import { DocumentsPage } from './documents-page';
 import { apiMode } from './api-endpoints';
 import { HistoryPage } from './history-page';
@@ -31,8 +31,11 @@ export class App implements OnInit {
 
   readonly checkingSession = signal(true);
   readonly signingIn = signal(false);
+  readonly newPasswordRequired = signal(false);
   readonly loginUsername = signal('');
   readonly loginPassword = signal('');
+  readonly newPassword = signal('');
+  readonly confirmNewPassword = signal('');
   readonly authenticated = signal(false);
   readonly username = signal('');
   readonly displayName = signal('');
@@ -91,6 +94,7 @@ export class App implements OnInit {
   }
 
   async login(): Promise<void> {
+    if (this.newPasswordRequired()) { await this.completeNewPassword(); return; }
     if (apiMode === 'local') { this.role.set('ADMIN'); this.authenticated.set(true); this.checkingSession.set(false); this.loadDashboard(); return; }
     this.error.set('');
     if (!this.loginUsername().trim() || !this.loginPassword()) {
@@ -102,6 +106,10 @@ export class App implements OnInit {
       const result = await signIn({ username: this.loginUsername().trim(), password: this.loginPassword() });
       this.loginPassword.set('');
       if (!result.isSignedIn) {
+        if (result.nextStep.signInStep === 'CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED') {
+          this.newPasswordRequired.set(true);
+          return;
+        }
         this.error.set(`Cognito requiere un paso adicional (${result.nextStep.signInStep}).`);
         return;
       }
@@ -114,6 +122,38 @@ export class App implements OnInit {
         : code === 'UserNotConfirmedException'
           ? 'La cuenta de Cognito todavía no está confirmada.'
           : 'No fue posible iniciar sesión con Cognito. Revisa que el usuario esté confirmado y tenga contraseña permanente.');
+    } finally {
+      this.signingIn.set(false);
+    }
+  }
+
+  async completeNewPassword(): Promise<void> {
+    this.error.set('');
+    if (!this.newPassword()) {
+      this.error.set('Ingresa la nueva contraseña.');
+      return;
+    }
+    if (this.newPassword() !== this.confirmNewPassword()) {
+      this.error.set('Las contraseñas no coinciden.');
+      return;
+    }
+    this.signingIn.set(true);
+    try {
+      const result = await confirmSignIn({ challengeResponse: this.newPassword() });
+      this.newPassword.set('');
+      this.confirmNewPassword.set('');
+      if (!result.isSignedIn) {
+        this.error.set(`Cognito requiere otro paso para completar el acceso (${result.nextStep.signInStep}).`);
+        return;
+      }
+      this.newPasswordRequired.set(false);
+      await this.restoreSession();
+      if (!this.authenticated()) this.error.set('La contraseña se actualizó, pero no se pudo restaurar la sesión. Inténtalo otra vez.');
+    } catch (error: any) {
+      const code = error?.name;
+      this.error.set(code === 'InvalidPasswordException' || code === 'InvalidParameterException'
+        ? 'Cognito rechazó la contraseña. Prueba otra que cumpla la política del User Pool.'
+        : 'No fue posible actualizar la contraseña. Revisa los requisitos de Cognito e inténtalo otra vez.');
     } finally {
       this.signingIn.set(false);
     }
