@@ -22,6 +22,11 @@
           <button class="button button-primary login-button" type="submit" [disabled]="signingIn()">{{ signingIn() ? 'Conectando…' : 'Iniciar sesión' }} <span>→</span></button>
         }
       </form>
+      @if (isAwsMode) {
+        <button class="button button-primary login-button" type="button" (click)="loginWithCognito()" [disabled]="signingIn()">
+          {{ signingIn() ? 'Conectando…' : 'Iniciar sesión con Cognito (OAuth 2.0)' }} <span>→</span>
+        </button>
+      }
       <p class="login-footnote"><span class="secure-dot"></span> Acceso protegido por Amazon Cognito</p>
     </section>
     <footer class="login-footer">PACK-IT FLAWLESSLY <span>·</span> CONTROL DE PAQUETES</footer>

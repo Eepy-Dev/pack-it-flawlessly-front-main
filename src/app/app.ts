@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { confirmSignIn, fetchAuthSession, getCurrentUser, signIn, signOut } from 'aws-amplify/auth';
+import { confirmSignIn, fetchAuthSession, getCurrentUser, signIn, signInWithRedirect, signOut } from 'aws-amplify/auth';
 import { DocumentsPage } from './documents-page';
 import { apiMode } from './api-endpoints';
 import { HistoryPage } from './history-page';
@@ -25,6 +25,7 @@ type View = 'dashboard' | 'history' | 'documents';
 })
 export class App implements OnInit {
   protected readonly title = 'Pack-it-flawlessly';
+  protected readonly isAwsMode = apiMode === 'aws';
   protected readonly statuses: PackageStatus[] = [
     'RECEIVED', 'PREPARING', 'READY', 'IN_TRANSIT', 'DELIVERED', 'ARCHIVED'
   ];
@@ -123,6 +124,21 @@ export class App implements OnInit {
           ? 'La cuenta de Cognito todavía no está confirmada.'
           : 'No fue posible iniciar sesión con Cognito. Revisa que el usuario esté confirmado y tenga contraseña permanente.');
     } finally {
+      this.signingIn.set(false);
+    }
+  }
+
+  async loginWithCognito(): Promise<void> {
+    if (apiMode === 'local') {
+      this.login();
+      return;
+    }
+    this.error.set('');
+    this.signingIn.set(true);
+    try {
+      await signInWithRedirect();
+    } catch {
+      this.error.set('No fue posible iniciar el flujo OAuth 2.0 con Cognito.');
       this.signingIn.set(false);
     }
   }
